@@ -49,7 +49,7 @@ evaluate → deploy. This is the **classification** twin of the LinearRegression
 3. Edit the connection block at the top of `churn_logistic_crispmlq.py`:
    ```python
    MYSQL_USER = "root"
-   MYSQL_PASSWORD = "your_password_here"   # special chars @ # : / are handled
+   MYSQL_PASSWORD = "user@1234"   # special chars @ # : / are handled
    MYSQL_HOST = "localhost"
    MYSQL_PORT = 3306
    MYSQL_DB   = "telecom"
