@@ -40,7 +40,7 @@ pd.set_option("display.max_columns", 20)
 
 # ---- MySQL connection details (edit these to match YOUR MySQL) --------------
 MYSQL_USER = "root"
-MYSQL_PASSWORD = "your_password_here"   # <-- change me (special chars @ # : / are OK)
+MYSQL_PASSWORD = ""   # <-- change me (special chars @ # : / are OK)
 MYSQL_HOST = "localhost"
 MYSQL_PORT = 3306
 MYSQL_DB = "telecom"                    # create this database once (see README)
@@ -204,17 +204,15 @@ print(np.round(logreg.predict_proba(X_test)[:5, 1], 3))
 
 # %% ---------------------------------------------------------------------------
 # PHASE 3 : HYPERPARAMETER OPTIMIZATION (HPO) -- Grid Search with cross-validation.
-#   C = inverse regularization strength (small C = stronger penalty). We also try
-#   L1 vs L2 penalties. Scored by ROC-AUC (threshold-free) via 5-fold CV.
+#   C = inverse regularization strength (small C = stronger penalty). We tune C and
+#   keep the default L2 penalty. Scored by ROC-AUC (threshold-free) via 5-fold CV.
+#   (We do NOT tune the 'penalty' argument -- it is deprecated in recent
+#    scikit-learn and only adds warnings; C is the dial that matters here.)
 # -----------------------------------------------------------------------------
 grid_pipe = Pipeline([("prep", preprocess),
                       ("model", LogisticRegression(max_iter=2000,
-                                                   solver="liblinear",
                                                    class_weight="balanced"))])
-param_grid = {
-    "model__C": [0.01, 0.1, 1, 10, 100],
-    "model__penalty": ["l1", "l2"],
-}
+param_grid = {"model__C": [0.01, 0.1, 1, 10, 100]}
 grid = GridSearchCV(grid_pipe, param_grid, cv=5, scoring="roc_auc")
 grid.fit(X_train, y_train)
 print("Best params:", grid.best_params_)
@@ -231,10 +229,8 @@ try:
 
     def objective(trial):
         C = trial.suggest_float("C", 1e-3, 100, log=True)
-        penalty = trial.suggest_categorical("penalty", ["l1", "l2"])
         pipe = Pipeline([("prep", preprocess),
-                         ("model", LogisticRegression(C=C, penalty=penalty,
-                                                      solver="liblinear",
+                         ("model", LogisticRegression(C=C,
                                                       class_weight="balanced",
                                                       max_iter=2000))])
         return cross_val_score(pipe, X_train, y_train, cv=5, scoring="roc_auc").mean()
